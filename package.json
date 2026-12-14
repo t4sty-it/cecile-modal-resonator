@@ -1,0 +1,39 @@
+{
+  "name": "@t4sty/cecile-modal-resonator",
+  "version": "0.0.0",
+  "description": "A Cécile module: scales and offsets a signal",
+  "keywords": ["cecile-module", "audioworklet"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/t4sty-it/cecile-modal-resonator.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "files": ["dist/processor.js"],
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "build": "bun build src/processor.ts --outfile dist/processor.js --format esm --target browser",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "bun run typecheck && bun test && bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.13",
+    "typescript": "^5.8.3"
+  },
+  "cecile": {
+    "api": 1,
+    "kind": "worklet",
+    "main": "dist/processor.js",
+    "processor": "modal-resonator",
+    "category": "Control",
+    "params": [
+      { "name": "input", "type": "input", "dataType": "signal" },
+      { "name": "amount", "type": "input", "dataType": "number", "value": 1, "min": -10, "max": 10 },
+      { "name": "offset", "type": "input", "dataType": "number", "value": 0, "min": -10, "max": 10 },
+      { "name": "output", "type": "output", "dataType": "signal" }
+    ]
+  }
+}
