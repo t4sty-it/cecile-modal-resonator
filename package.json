@@ -1,8 +1,8 @@
 {
   "name": "@t4sty/cecile-modal-resonator",
   "version": "0.0.0",
-  "description": "A Cécile module: scales and offsets a signal",
-  "keywords": ["cecile-module", "audioworklet"],
+  "description": "A Cécile module: a modal resonator in the spirit of Mutable Instruments Elements",
+  "keywords": ["cecile-module", "audioworklet", "resonator", "modal-synthesis", "physical-modeling"],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/t4sty-it/cecile-modal-resonator.git"
@@ -28,12 +28,17 @@
     "kind": "worklet",
     "main": "dist/processor.js",
     "processor": "modal-resonator",
-    "category": "Control",
+    "category": "Processors",
     "params": [
       { "name": "input", "type": "input", "dataType": "signal" },
-      { "name": "amount", "type": "input", "dataType": "number", "value": 1, "min": -10, "max": 10 },
-      { "name": "offset", "type": "input", "dataType": "number", "value": 0, "min": -10, "max": 10 },
-      { "name": "output", "type": "output", "dataType": "signal" }
+      { "name": "frequency", "type": "input", "dataType": "number", "value": 220, "min": 10, "max": 10000, "unit": "hz" },
+      { "name": "structure", "type": "input", "dataType": "number", "value": 0.3, "min": 0, "max": 1 },
+      { "name": "brightness", "type": "input", "dataType": "number", "value": 0.5, "min": 0, "max": 1 },
+      { "name": "damping", "type": "input", "dataType": "number", "value": 0.4, "min": 0, "max": 1 },
+      { "name": "position", "type": "input", "dataType": "number", "value": 0.3, "min": 0, "max": 1 },
+      { "name": "output", "type": "output", "dataType": "signal" },
+      { "name": "odd", "type": "output", "dataType": "signal" },
+      { "name": "even", "type": "output", "dataType": "signal" }
     ]
   }
 }

@@ -80,18 +80,43 @@ test('survives edge values of its params', () => {
 
 // module-specific tests: drive `process` over a few blocks and check outputs
 
-test('scales and offsets the input', () => {
+// runs blocks of the processor, the first one with a strike, and returns
+// each outlet's left channel
+function strike(p: Processor, blocks: number, values: Record<string, number> = {}) {
+  const outs = signals('output').map(() => [] as number[])
+  for (let b = 0; b < blocks; b++) {
+    const { inputs, outputs } = block(b == 0 ? [[0.5]] : [])
+    p.process(inputs, outputs, params(values))
+    outputs.forEach((o, k) => outs[k].push(...o[0]))
+  }
+  return outs
+}
+
+test('rings after a strike, on all three outlets', () => {
+  const [output, odd, even] = strike(new Ctor(), 40)
+  const late = (xs: number[]) => Math.max(...xs.slice(-BLOCK).map(Math.abs))
+  expect(late(output)).toBeGreaterThan(0.001)
+  expect(late(odd)).toBeGreaterThan(0.001)
+  expect(late(even)).toBeGreaterThan(0.001)
+  output.forEach((x, i) => expect(x).toBeCloseTo(odd[i] + even[i], 6))
+})
+
+test('is silent with nothing to excite it', () => {
   const p = new Ctor()
-  const { inputs, outputs } = block([[0, 0.5, 1, -1]])
-  p.process(inputs, outputs, params({ amount: 2, offset: 0.5 }))
-  expect(Array.from(outputs[0][0].slice(0, 4))).toEqual([0.5, 1.5, 2.5, -1.5])
+  const { inputs, outputs } = block()
+  for (let b = 0; b < 4; b++) p.process(inputs, outputs, params())
+  expect(outputs.every(o => o[0].every(x => Math.abs(x) < 1e-9))).toBe(true)
 })
 
 test('reads its params at audio rate when patched', () => {
+  // the frequency jumps above Nyquist mid-block: every mode leaves at once
   const p = new Ctor()
-  const { inputs, outputs } = block([Array(BLOCK).fill(1)])
-  const amount = Float32Array.from({ length: BLOCK }, (_, i) => (i < 64 ? 1 : 3))
-  p.process(inputs, outputs, { amount, offset: Float32Array.of(0) })
-  expect(outputs[0][0][0]).toBe(1)
-  expect(outputs[0][0][64]).toBe(3)
+  strike(p, 4)
+  const { inputs, outputs } = block()
+  const frequency = Float32Array.from({ length: BLOCK }, (_, i) => (i < 64 ? 220 : SAMPLE_RATE))
+  p.process(inputs, outputs, { ...params(), frequency })
+  const next = block()
+  p.process(next.inputs, next.outputs, { ...params(), frequency: Float32Array.of(SAMPLE_RATE) })
+  expect(Math.abs(outputs[0][0][40])).toBeGreaterThan(1e-6)
+  expect(next.outputs[0][0].every(x => Math.abs(x) < 1e-9)).toBe(true)
 })
